@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BetEdge - Sports Odds &amp; Picks</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface2: #242433;
+      --border: #2e2e42;
+      --accent: #6c63ff;
+      --accent2: #ff6b6b;
+      --green: #00d084;
+      --yellow: #ffd166;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --card-radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; }
+    header h1 span { color: var(--accent); }
+    .header-btns { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 6px 10px;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: var(--border); }
+
+    /* ── API Key Banner ── */
+    #api-banner {
+      background: linear-gradient(135deg, #1a1a36, #2a1a3e);
+      border: 1px solid var(--accent);
+      border-radius: var(--card-radius);
+      margin: 16px;
+      padding: 16px;
+    }
+    #api-banner h2 { font-size: 1rem; margin-bottom: 6px; }
+    #api-banner p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    #api-banner a { color: var(--accent); }
+    .key-row { display: flex; gap: 8px; }
+    .key-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+      padding: 10px 12px;
+    }
+    .key-row input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn.danger { background: var(--accent2); }
+
+    /* ── Sport Pills ── */
+    #sport-scroll {
+      overflow-x: auto;
+      padding: 12px 16px;
+      scrollbar-width: none;
+    }
+    #sport-scroll::-webkit-scrollbar { display: none; }
+    #sport-pills {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+    }
+    .pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Controls bar ── */
+    #controls {
+      align-items: center;
+      display: flex;
+      gap: 10px;
+      padding: 0 16px 12px;
+    }
+    #controls select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      flex: 1;
+    }
+    #refresh-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    #refresh-btn:hover { background: var(--border); }
+    #refresh-btn.spinning .spin { animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Last updated ── */
+    #last-updated {
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 0 16px 8px;
+    }
+
+    /* ── Stats bar ── */
+    #stats-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 16px 12px;
+      scrollbar-width: none;
+    }
+    #stats-bar::-webkit-scrollbar { display: none; }
+    .stat-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      flex-shrink: 0;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    .stat-chip .val { font-size: 1.1rem; font-weight: 700; }
+    .stat-chip .lbl { color: var(--muted); font-size: 0.7rem; margin-top: 2px; }
+
+    /* ── Games list ── */
+    #games { padding: 0 16px; }
+
+    .section-header {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .game-card:hover { border-color: var(--accent); }
+    .game-card.top-pick { border-color: var(--green); }
+    .game-card.value-pick { border-color: var(--yellow); }
+
+    .card-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+    .badge-top { background: var(--green); color: #000; }
+    .badge-value { background: var(--yellow); color: #000; }
+
+    .card-body { padding: 14px; }
+
+    .game-time {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+
+    .matchup {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-row {
+      align-items: center;
+      display: flex;
+      gap: 10px;
+    }
+    .team-name { flex: 1; font-size: 0.95rem; font-weight: 600; }
+    .team-name.fav { color: var(--green); }
+
+    .odds-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .odd-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: default;
+      font-size: 0.78rem;
+      min-width: 52px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    .odd-box .odd-type { color: var(--muted); font-size: 0.65rem; }
+    .odd-box .odd-val { font-weight: 700; }
+    .odd-box.best {
+      border-color: var(--accent);
+      background: rgba(108, 99, 255, 0.12);
+    }
+    .odd-box.best .odd-val { color: var(--accent); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+    }
+
+    .footer-item {
+      flex: 1;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .footer-item + .footer-item { border-left: 1px solid var(--border); }
+    .footer-item .fi-val { font-size: 0.88rem; font-weight: 700; }
+    .footer-item .fi-lbl { color: var(--muted); font-size: 0.68rem; margin-top: 2px; }
+
+    /* ── Recommendation box ── */
+    .rec-box {
+      background: rgba(0, 208, 132, 0.08);
+      border-left: 3px solid var(--green);
+      border-radius: 0 8px 8px 0;
+      margin-top: 10px;
+      padding: 10px 12px;
+    }
+    .rec-box.value {
+      background: rgba(255, 209, 102, 0.08);
+      border-color: var(--yellow);
+    }
+    .rec-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .rec-title.green { color: var(--green); }
+    .rec-title.yellow { color: var(--yellow); }
+    .rec-text { font-size: 0.82rem; line-height: 1.5; }
+
+    /* ── Empty / Error states ── */
+    .state-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .state-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .state-card h3 { margin-bottom: 6px; }
+    .state-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+
+    /* ── Settings Modal ── */
+    #modal-overlay {
+      background: rgba(0,0,0,0.7);
+      bottom: 0;
+      display: none;
+      left: 0;
+      position: fixed;
+      right: 0;
+      top: 0;
+      z-index: 200;
+    }
+    #modal-overlay.open { display: flex; align-items: flex-end; }
+    #modal {
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    #modal h2 { font-size: 1.1rem; margin-bottom: 16px; }
+    .setting-row { margin-bottom: 16px; }
+    .setting-row label { color: var(--muted); display: block; font-size: 0.8rem; margin-bottom: 6px; }
+    .setting-row input, .setting-row select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      width: 100%;
+    }
+    .disclaimer {
+      background: rgba(255, 107, 107, 0.08);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      margin-top: 16px;
+      padding: 12px;
+    }
+
+    /* ── Bottom nav ── */
+    #bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      bottom: 0;
+      display: flex;
+      left: 0;
+      position: fixed;
+      right: 0;
+      z-index: 100;
+    }
+    .nav-btn {
+      align-items: center;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      font-size: 0.65rem;
+      gap: 3px;
+      padding: 10px 0;
+      transition: color 0.15s;
+    }
+    .nav-btn .nav-icon { font-size: 1.3rem; }
+    .nav-btn.active { color: var(--accent); }
+
+    /* ── Tabs content ── */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Best Bets tab ── */
+    #best-bets-list { padding: 0 16px; }
+
+    .best-bet-card {
+      background: var(--surface);
+      border: 1px solid var(--green);
+      border-radius: var(--card-radius);
+      margin-bottom: 12px;
+      padding: 14px;
+    }
+    .bb-rank {
+      align-items: center;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bb-num {
+      background: var(--green);
+      border-radius: 50%;
+      color: #000;
+      font-size: 0.8rem;
+      font-weight: 700;
+      height: 26px;
+      line-height: 26px;
+      text-align: center;
+      width: 26px;
+    }
+    .bb-sport { color: var(--muted); font-size: 0.78rem; }
+    .bb-pick { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .bb-matchup { color: var(--muted); font-size: 0.8rem; margin-bottom: 8px; }
+    .bb-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      background: var(--surface2);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+    }
+    .tag.green { background: rgba(0,208,132,0.12); color: var(--green); }
+    .tag.yellow { background: rgba(255,209,102,0.12); color: var(--yellow); }
+    .tag.purple { background: rgba(108,99,255,0.12); color: var(--accent); }
+
+    /* confidence bar */
+    .confidence {
+      margin-top: 10px;
+    }
+    .conf-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .conf-bar {
+      background: var(--border);
+      border-radius: 4px;
+      height: 4px;
+      overflow: hidden;
+    }
+    .conf-fill {
+      background: var(--green);
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    /* ── Parlay builder ── */
+    #parlay-tab { padding: 16px; }
+    #parlay-tab h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    #parlay-tab p { color: var(--muted); font-size: 0.82rem; margin-bottom: 16px; }
+    #parlay-list { margin-bottom: 16px; }
+    .parlay-item {
+      align-items: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      margin-bottom: 8px;
+      padding: 10px 12px;
+    }
+    .parlay-item .pi-name { flex: 1; font-size: 0.9rem; font-weight: 600; }
+    .parlay-item .pi-odds { color: var(--accent); font-size: 0.85rem; font-weight: 700; margin-right: 10px; }
+    .parlay-item .pi-remove {
+      background: none;
+      border: none;
+      color: var(--accent2);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    #parlay-summary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: 14px;
+    }
+    .ps-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .ps-row .ps-lbl { color: var(--muted); font-size: 0.82rem; }
+    .ps-row .ps-val { font-weight: 700; }
+    .ps-row.total .ps-val { color: var(--green); font-size: 1.1rem; }
+    #stake-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-top: 10px;
+      padding: 10px 12px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h1>Bet<span>Edge</span></h1>
+  <div class="header-btns">
+    <button class="icon-btn" id="refresh-top-btn" title="Refresh">&#x21bb;</button>
+    <button class="icon-btn" id="settings-btn" title="Settings">&#x2699;</button>
+  </div>
+</header>
+
+<!-- API Key Banner (shown when no key) -->
+<div id="api-banner" style="display:none">
+  <h2>Enter Your Free API Key</h2>
+  <p>
+    Get a free key at <a href="https://the-odds-api.com" target="_blank">the-odds-api.com</a>
+    (500 free requests/month). Paste it below to load live odds.
+  </p>
+  <div class="key-row">
+    <input type="text" id="api-key-input" placeholder="e.g. abc123def456..." />
+    <button class="btn" id="save-key-btn">Save</button>
+  </div>
+</div>
+
+<!-- ══════════ ODDS TAB ══════════ -->
+<div id="odds-tab" class="tab-content active">
+  <div id="sport-scroll">
+    <div id="sport-pills"></div>
+  </div>
+  <div id="controls">
+    <select id="market-select">
+      <option value="h2h">Moneyline</option>
+      <option value="spreads">Spread</option>
+      <option value="totals">Over/Under</option>
+    </select>
+    <button id="refresh-btn"><span class="spin">&#x21bb;</span> Refresh</button>
+  </div>
+  <div id="last-updated"></div>
+  <div id="stats-bar"></div>
+  <div id="games"></div>
+</div>
+
+<!-- ══════════ BEST BETS TAB ══════════ -->
+<div id="bestbets-tab" class="tab-content">
+  <div style="padding:16px 16px 8px">
+    <h2 style="font-size:1.1rem;margin-bottom:4px">Today's Best Bets</h2>
+    <p style="color:var(--muted);font-size:0.82rem">Ranked by edge &amp; confidence</p>
+  </div>
+  <div id="best-bets-list"></div>
+</div>
+
+<!-- ══════════ PARLAY TAB ══════════ -->
+<div id="parlay-tab" class="tab-content">
+  <h2>Parlay Builder</h2>
+  <p>Add picks from the Odds tab to build a parlay. Tap the + on any team row.</p>
+  <div id="parlay-list">
+    <div class="state-card">
+      <div class="icon">&#x1f4cb;</div>
+      <h3>No picks yet</h3>
+      <p>Go to Odds and tap the odds box to add a pick.</p>
+    </div>
+  </div>
+  <div id="parlay-summary" style="display:none">
+    <div class="ps-row"><span class="ps-lbl">Legs</span><span class="ps-val" id="ps-legs">0</span></div>
+    <div class="ps-row"><span class="ps-lbl">Combined Odds</span><span class="ps-val" id="ps-odds">-</span></div>
+    <div class="ps-row total"><span class="ps-lbl">Payout (per $10)</span><span class="ps-val" id="ps-payout">-</span></div>
+    <input type="number" id="stake-input" placeholder="Enter stake ($)" min="1" step="1" />
+  </div>
+</div>
+
+<!-- ══════════ Settings Modal ══════════ -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h2>Settings</h2>
+    <div class="setting-row">
+      <label>API Key</label>
+      <input type="text" id="modal-key-input" placeholder="Your Odds API key" />
+    </div>
+    <div class="setting-row">
+      <label>Odds Format</label>
+      <select id="odds-format-select">
+        <option value="american">American (+150)</option>
+        <option value="decimal">Decimal (2.50)</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label>Region</label>
+      <select id="region-select">
+        <option value="us">US Books</option>
+        <option value="uk">UK Books</option>
+        <option value="au">AU Books</option>
+        <option value="eu">EU Books</option>
+      </select>
+    </div>
+    <button class="btn" id="save-settings-btn" style="width:100%;margin-top:4px">Save Settings</button>
+    <div class="disclaimer">
+      &#x26a0;&#xfe0f; <strong>For entertainment only.</strong> BetEdge does not guarantee outcomes.
+      Betting involves risk. Please gamble responsibly. Only bet what you can afford to lose.
+    </div>
+    <button class="btn danger" id="clear-key-btn" style="width:100%;margin-top:12px">Clear API Key</button>
+    <button class="icon-btn" id="close-modal-btn" style="width:100%;margin-top:8px;text-align:center">Close</button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" data-tab="odds-tab">
+    <span class="nav-icon">&#x1f4ca;</span>Odds
+  </button>
+  <button class="nav-btn" data-tab="bestbets-tab">
+    <span class="nav-icon">&#x1f525;</span>Best Bets
+  </button>
+  <button class="nav-btn" data-tab="parlay-tab">
+    <span class="nav-icon">&#x1f3af;</span>Parlay
+  </button>
+</nav>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────────────
+const BASE_URL = 'https://api.the-odds-api.com/v4';
+
+const SPORTS = [
+  { key: 'americanfootball_nfl',   label: '🏈 NFL' },
+  { key: 'basketball_nba',          label: '🏀 NBA' },
+  { key: 'icehockey_nhl',           label: '🏒 NHL' },
+  { key: 'baseball_mlb',            label: '⚾ MLB' },
+  { key: 'soccer_epl',              label: '⚽ EPL' },
+  { key: 'soccer_usa_mls',          label: '⚽ MLS' },
+  { key: 'basketball_ncaab',        label: '🏀 NCAAB' },
+  { key: 'americanfootball_ncaaf',  label: '🏈 NCAAF' },
+  { key: 'tennis_atp_french_open',  label: '🎾 Tennis' },
+  { key: 'golf_pga_championship',   label: '⛳ Golf' },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────
+let apiKey        = localStorage.getItem('be_api_key') || '';
+let oddsFormat    = localStorage.getItem('be_odds_fmt') || 'american';
+let region        = localStorage.getItem('be_region')   || 'us';
+let activeSport   = localStorage.getItem('be_sport')    || SPORTS[0].key;
+let activeMarket  = 'h2h';
+let gamesData     = [];
+let parlayLegs    = JSON.parse(localStorage.getItem('be_parlay') || '[]');
+let lastUpdated   = null;
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function americanToDecimal(american) {
+  if (american > 0) return (american / 100) + 1;
+  return (100 / Math.abs(american)) + 1;
+}
+
+function decimalToAmerican(dec) {
+  if (dec >= 2) return '+' + Math.round((dec - 1) * 100);
+  return Math.round(-100 / (dec - 1)).toString();
+}
+
+function impliedProb(american) {
+  const d = americanToDecimal(american);
+  return 1 / d;
+}
+
+function formatOdds(price) {
+  if (oddsFormat === 'decimal') return americanToDecimal(price).toFixed(2);
+  return price > 0 ? `+${price}` : `${price}`;
+}
+
+function formatTime(isoString) {
+  const d = new Date(isoString);
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+    ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+function edge(prob, odds) {
+  // Kelly-style edge: prob * (dec - 1) - (1 - prob)
+  const dec = americanToDecimal(odds);
+  return prob * (dec - 1) - (1 - prob);
+}
+
+// ── API ─────────────────────────────────────────────────────────────────────
+async function fetchOdds(sportKey, market) {
+  if (!apiKey) return null;
+  const url = `${BASE_URL}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=${region}&markets=${market}&oddsFormat=american`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+  const remaining = res.headers.get('x-requests-remaining');
+  if (remaining !== null) {
+    document.getElementById('last-updated').textContent =
+      `Updated ${new Date().toLocaleTimeString()} · ${remaining} API calls left`;
+  }
+  return res.json();
+}
+
+// ── Render: Sport pills ─────────────────────────────────────────────────────
+function renderPills() {
+  const c = document.getElementById('sport-pills');
+  c.innerHTML = SPORTS.map(s =>
+    `<button class="pill${s.key === activeSport ? ' active' : ''}" data-key="${s.key}">${s.label}</button>`
+  ).join('');
+  c.querySelectorAll('.pill').forEach(p =>
+    p.addEventListener('click', () => { activeSport = p.dataset.key; localStorage.setItem('be_sport', activeSport); loadOdds(); renderPills(); })
+  );
+}
+
+// ── Render: Stats bar ───────────────────────────────────────────────────────
+function renderStats() {
+  if (!gamesData.length) { document.getElementById('stats-bar').innerHTML = ''; return; }
+  const total  = gamesData.length;
+  const withRec = gamesData.filter(g => g._rec).length;
+  const avgEdge = gamesData
+    .filter(g => g._rec)
+    .reduce((s, g) => s + (g._rec.edge || 0), 0) / (withRec || 1);
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-chip"><div class="val">${total}</div><div class="lbl">Games</div></div>
+    <div class="stat-chip"><div class="val">${withRec}</div><div class="lbl">Picks</div></div>
+    <div class="stat-chip"><div class="val">${(avgEdge * 100).toFixed(1)}%</div><div class="lbl">Avg Edge</div></div>
+    <div class="stat-chip"><div class="val">${parlayLegs.length}</div><div class="lbl">Parlay Legs</div></div>
+  `;
+}
+
+// ── Process game for recommendation ────────────────────────────────────────
+function processGame(game, market) {
+  if (!game.bookmakers || !game.bookmakers.length) return game;
+
+  // Gather all prices for each outcome across bookmakers
+  const outcomeMap = {};
+
+  game.bookmakers.forEach(bm => {
+    const mkt = bm.markets.find(m => m.key === market);
+    if (!mkt) return;
+    mkt.outcomes.forEach(o => {
+      if (!outcomeMap[o.name]) outcomeMap[o.name] = [];
+      outcomeMap[o.name].push({ price: o.price, book: bm.title });
+    });
+  });
+
+  // Best odds for each outcome
+  const best = {};
+  Object.entries(outcomeMap).forEach(([name, entries]) => {
+    best[name] = entries.reduce((a, b) => (b.price > a.price ? b : a));
+  });
+
+  // Consensus implied probability (average across all books)
+  const consensusProb = {};
+  Object.entries(outcomeMap).forEach(([name, entries]) => {
+    const avg = entries.reduce((s, e) => s + impliedProb(e.price), 0) / entries.length;
+    consensusProb[name] = avg;
+  });
+
+  // Normalize probabilities (remove vig)
+  const totalProb = Object.values(consensusProb).reduce((s, p) => s + p, 0);
+  const normProb = {};
+  Object.entries(consensusProb).forEach(([name, p]) => { normProb[name] = p / totalProb; });
+
+  // Find best value bet (highest edge using best available odds)
+  let bestRec = null;
+  Object.entries(best).forEach(([name, { price, book }]) => {
+    const prob = normProb[name] || 0;
+    const e = edge(prob, price);
+    if (!bestRec || e > bestRec.edge) {
+      bestRec = { name, price, book, edge: e, prob, confidence: Math.round(prob * 100) };
+    }
+  });
+
+  game._best = best;
+  game._outcomeMap = outcomeMap;
+  game._normProb = normProb;
+  game._rec = bestRec && bestRec.edge > 0 ? bestRec : null;
+  game._bestRec = bestRec; // always set for display
+
+  return game;
+}
+
+// ── Render: Games ───────────────────────────────────────────────────────────
+function renderGames() {
+  const container = document.getElementById('games');
+
+  if (!apiKey) {
+    container.innerHTML = `
+      <div class="state-card">
+        <div class="icon">&#x1f511;</div>
+        <h3>API Key Required</h3>
+        <p>Enter your free API key above to load live odds from The Odds API.</p>
+      </div>`;
+    return;
+  }
+
+  if (!gamesData.length) {
+    container.innerHTML = `
+      <div class="state-card">
+        <div class="icon">&#x1f4c5;</div>
+        <h3>No games found</h3>
+        <p>No upcoming games for this sport right now. Try another sport or check back later.</p>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...gamesData].sort((a, b) => {
+    // Top picks first, then value, then others
+    const rank = g => g._rec ? (g._rec.edge > 0.05 ? 0 : 1) : 2;
+    return rank(a) - rank(b) || new Date(a.commence_time) - new Date(b.commence_time);
+  });
+
+  container.innerHTML = `<div class="section-header">${sorted.length} Upcoming Games</div>`;
+
+  sorted.forEach(game => {
+    const isTopPick = game._rec && game._rec.edge > 0.05;
+    const isValue   = game._rec && !isTopPick;
+
+    const outcomePairs = game.bookmakers?.[0]?.markets?.[0]?.outcomes || [];
+    const outcomes = outcomePairs.map(o => o.name);
+    if (!outcomes.length && game.home_team) outcomes.push(game.home_team, game.away_team);
+
+    const teamRows = outcomes.map(name => {
+      const bestEntry = game._best?.[name];
+      const prob = game._normProb?.[name] || 0;
+      const isRec = game._rec?.name === name;
+      const isFav = prob > 0.5;
+
+      // Show up to 3 book odds
+      const bookOdds = (game._outcomeMap?.[name] || []).slice(0, 3);
+
+      const oddBoxes = bookOdds.map(({ price, book }) => {
+        const isBest = bestEntry && price === bestEntry.price && book === bestEntry.book;
+        return `<div class="odd-box${isBest ? ' best' : ''}" title="${book}" onclick="addToParlay('${name}', ${price}, '${game.id}', '${game.home_team} vs ${game.away_team}')">
+          <div class="odd-type">${isBest ? '★ Best' : book.substring(0,5)}</div>
+          <div class="odd-val">${formatOdds(price)}</div>
+        </div>`;
+      }).join('');
+
+      return `<div class="team-row">
+        <span class="team-name${isFav ? ' fav' : ''}">${name}${isFav ? ' ●' : ''}</span>
+        <div class="odds-group">${oddBoxes}</div>
+      </div>`;
+    }).join('<hr class="divider"/>');
+
+    // Recommendation box
+    let recHtml = '';
+    if (game._bestRec) {
+      const r = game._bestRec;
+      const edgePct = (r.edge * 100).toFixed(1);
+      if (r.edge > 0) {
+        recHtml = `
+          <div class="rec-box${!isTopPick ? ' value' : ''}">
+            <div class="rec-title ${isTopPick ? 'green' : 'yellow'}">${isTopPick ? '★ Strong Pick' : '◆ Value Pick'}</div>
+            <div class="rec-text">
+              <strong>${r.name}</strong> at <strong>${formatOdds(r.price)}</strong> (${r.book})<br>
+              Implied edge: <strong>${edgePct}%</strong> · Consensus win prob: <strong>${r.confidence}%</strong>
+            </div>
+          </div>`;
+      }
+    }
+
+    const sportLabel = SPORTS.find(s => s.key === activeSport)?.label || '';
+    const card = document.createElement('div');
+    card.className = `game-card${isTopPick ? ' top-pick' : isValue ? ' value-pick' : ''}`;
+    card.innerHTML = `
+      ${isTopPick ? '<div class="card-badge badge-top">★ Top Pick</div>' : isValue ? '<div class="card-badge badge-value">◆ Value</div>' : ''}
+      <div class="card-body">
+        <div class="game-time">${sportLabel} · ${formatTime(game.commence_time)}</div>
+        <div class="matchup">${teamRows}</div>
+        ${recHtml}
+      </div>
+      <div class="card-footer">
+        <div class="footer-item">
+          <div class="fi-val">${game.bookmakers?.length || 0}</div>
+          <div class="fi-lbl">Books</div>
+        </div>
+        <div class="footer-item">
+          <div class="fi-val">${game._bestRec ? (game._bestRec.confidence + '%') : '—'}</div>
+          <div class="fi-lbl">Win Prob</div>
+        </div>
+        <div class="footer-item">
+          <div class="fi-val">${game._rec ? (game._rec.edge * 100).toFixed(1) + '%' : '—'}</div>
+          <div class="fi-lbl">Edge</div>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+// ── Render: Best Bets tab ───────────────────────────────────────────────────
+function renderBestBets() {
+  const container = document.getElementById('best-bets-list');
+  const bets = gamesData
+    .filter(g => g._rec && g._rec.edge > 0)
+    .sort((a, b) => b._rec.edge - a._rec.edge)
+    .slice(0, 10);
+
+  if (!bets.length) {
+    container.innerHTML = `
+      <div class="state-card" style="margin:0 16px">
+        <div class="icon">&#x1f914;</div>
+        <h3>No strong picks right now</h3>
+        <p>Load odds from the Odds tab first. Picks appear when there's a positive expected value.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = bets.map((g, i) => {
+    const r = g._rec;
+    const conf = Math.min(Math.round(r.edge * 500 + 40), 95); // visual confidence
+    const sport = SPORTS.find(s => s.key === activeSport)?.label || '';
+    return `
+      <div class="best-bet-card">
+        <div class="bb-rank">
+          <div class="bb-num">${i + 1}</div>
+          <div class="bb-sport">${sport}</div>
+        </div>
+        <div class="bb-pick">${r.name} ${formatOdds(r.price)}</div>
+        <div class="bb-matchup">${g.home_team} vs ${g.away_team}</div>
+        <div class="bb-matchup">${formatTime(g.commence_time)} · Best at ${r.book}</div>
+        <div class="bb-tags">
+          <span class="tag green">Edge: ${(r.edge * 100).toFixed(1)}%</span>
+          <span class="tag yellow">Win Prob: ${r.confidence}%</span>
+          <span class="tag purple">${g.bookmakers?.length || 0} books</span>
+        </div>
+        <div class="confidence">
+          <div class="conf-label"><span>Confidence</span><span>${conf}%</span></div>
+          <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Parlay ──────────────────────────────────────────────────────────────────
+function addToParlay(name, price, gameId, matchup) {
+  if (parlayLegs.some(l => l.gameId === gameId)) {
+    alert('You already have a pick from this game. Remove it first.');
+    return;
+  }
+  parlayLegs.push({ name, price, gameId, matchup });
+  localStorage.setItem('be_parlay', JSON.stringify(parlayLegs));
+  renderParlay();
+  renderStats();
+  // Flash nav
+  document.querySelector('[data-tab="parlay-tab"]').style.color = 'var(--green)';
+  setTimeout(() => document.querySelector('[data-tab="parlay-tab"]').style.color = '', 1000);
+}
+
+function renderParlay() {
+  const listEl    = document.getElementById('parlay-list');
+  const summaryEl = document.getElementById('parlay-summary');
+
+  if (!parlayLegs.length) {
+    listEl.innerHTML = `<div class="state-card"><div class="icon">&#x1f4cb;</div><h3>No picks yet</h3><p>Go to Odds and tap the odds box to add a pick.</p></div>`;
+    summaryEl.style.display = 'none';
+    return;
+  }
+
+  listEl.innerHTML = parlayLegs.map((l, i) =>
+    `<div class="parlay-item">
+      <div class="pi-name">${l.name}<br><small style="color:var(--muted);font-weight:400">${l.matchup}</small></div>
+      <div class="pi-odds">${formatOdds(l.price)}</div>
+      <button class="pi-remove" onclick="removeParlay(${i})">&#x2715;</button>
+    </div>`
+  ).join('');
+
+  // Combined decimal odds
+  const combinedDec = parlayLegs.reduce((acc, l) => acc * americanToDecimal(l.price), 1);
+  const stakeEl = document.getElementById('stake-input');
+  const stake = parseFloat(stakeEl?.value) || 10;
+  const payout = (combinedDec * stake).toFixed(2);
+
+  document.getElementById('ps-legs').textContent  = parlayLegs.length;
+  document.getElementById('ps-odds').textContent  = oddsFormat === 'decimal'
+    ? combinedDec.toFixed(2)
+    : decimalToAmerican(combinedDec);
+  document.getElementById('ps-payout').textContent = `$${payout}`;
+  summaryEl.style.display = 'block';
+}
+
+function removeParlay(i) {
+  parlayLegs.splice(i, 1);
+  localStorage.setItem('be_parlay', JSON.stringify(parlayLegs));
+  renderParlay();
+  renderStats();
+}
+
+// ── Load odds ───────────────────────────────────────────────────────────────
+async function loadOdds() {
+  if (!apiKey) { document.getElementById('api-banner').style.display = 'block'; renderGames(); return; }
+  document.getElementById('api-banner').style.display = 'none';
+
+  const refreshBtn = document.getElementById('refresh-btn');
+  refreshBtn.classList.add('spinning');
+  refreshBtn.disabled = true;
+
+  try {
+    const data = await fetchOdds(activeSport, activeMarket);
+    gamesData = (data || []).map(g => processGame(g, activeMarket));
+    lastUpdated = new Date();
+  } catch (e) {
+    document.getElementById('games').innerHTML = `
+      <div class="state-card">
+        <div class="icon">&#x26a0;</div>
+        <h3>Error loading odds</h3>
+        <p>${e.message}</p>
+      </div>`;
+    refreshBtn.classList.remove('spinning');
+    refreshBtn.disabled = false;
+    return;
+  }
+
+  refreshBtn.classList.remove('spinning');
+  refreshBtn.disabled = false;
+
+  renderGames();
+  renderBestBets();
+  renderStats();
+}
+
+// ── Nav ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Settings modal ───────────────────────────────────────────────────────────
+document.getElementById('settings-btn').addEventListener('click', () => {
+  document.getElementById('modal-key-input').value = apiKey;
+  document.getElementById('odds-format-select').value = oddsFormat;
+  document.getElementById('region-select').value = region;
+  document.getElementById('modal-overlay').classList.add('open');
+});
+document.getElementById('close-modal-btn').addEventListener('click', () =>
+  document.getElementById('modal-overlay').classList.remove('open'));
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+});
+document.getElementById('save-settings-btn').addEventListener('click', () => {
+  apiKey     = document.getElementById('modal-key-input').value.trim();
+  oddsFormat = document.getElementById('odds-format-select').value;
+  region     = document.getElementById('region-select').value;
+  localStorage.setItem('be_api_key',  apiKey);
+  localStorage.setItem('be_odds_fmt', oddsFormat);
+  localStorage.setItem('be_region',   region);
+  document.getElementById('modal-overlay').classList.remove('open');
+  loadOdds();
+});
+document.getElementById('clear-key-btn').addEventListener('click', () => {
+  localStorage.removeItem('be_api_key');
+  apiKey = '';
+  document.getElementById('modal-key-input').value = '';
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('api-banner').style.display = 'block';
+  gamesData = [];
+  renderGames();
+  renderBestBets();
+  renderStats();
+});
+
+// ── Refresh buttons ──────────────────────────────────────────────────────────
+document.getElementById('refresh-btn').addEventListener('click', loadOdds);
+document.getElementById('refresh-top-btn').addEventListener('click', loadOdds);
+
+// ── Market select ─────────────────────────────────────────────────────────────
+document.getElementById('market-select').addEventListener('change', e => {
+  activeMarket = e.target.value;
+  loadOdds();
+});
+
+// ── API key banner save ───────────────────────────────────────────────────────
+document.getElementById('save-key-btn').addEventListener('click', () => {
+  apiKey = document.getElementById('api-key-input').value.trim();
+  if (!apiKey) return;
+  localStorage.setItem('be_api_key', apiKey);
+  loadOdds();
+});
+
+// ── Parlay stake input ────────────────────────────────────────────────────────
+document.getElementById('stake-input').addEventListener('input', renderParlay);
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderPills();
+renderParlay();
+
+if (apiKey) {
+  loadOdds();
+} else {
+  document.getElementById('api-banner').style.display = 'block';
+  renderGames();
+  renderBestBets();
+}
+</script>
+</body>
+</html>
